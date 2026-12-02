@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Event log: Open Hours{% endblock %}
+{% block content %}
+<h1>Event log</h1>
+<p class="sub">Append-only record of every state change, newest first.</p>
+<table>
+  <tr><th>Recorded</th><th>Event</th><th>By</th><th>Appointment</th><th>Details</th></tr>
+  {% for e in events %}
+  <tr><td>{{ e.occurred_at|date:"M j, g:i:s A" }}</td><td class="mono">{{ e.type }}</td><td>{{ e.actor_name }}</td>
+      <td>{% if e.appointment_id %}<a href="{% url 'appointment_history' e.appointment_id %}">#{{ e.appointment_id }}</a>{% endif %}</td>
+      <td class="muted">{{ e.details }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="empty">No events yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

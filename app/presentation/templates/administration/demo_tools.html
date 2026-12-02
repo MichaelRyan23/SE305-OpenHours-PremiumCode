@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Demo tools: Open Hours{% endblock %}
+{% block content %}
+<h1>Demo tools</h1>
+<p class="sub">Available only while demo mode is on.</p>
+
+<h2>Race test</h2>
+<p>Many students request the same slot at the same instant. Each request runs on its own thread with its own database connection, and all are released together.</p>
+<form method="post" style="max-width:760px">{% csrf_token %}
+  <div class="row">
+    <div><label for="count">Students</label><input type="number" id="count" name="count" value="{{ result.count|default:20 }}" min="2" max="50"></div>
+    <div><label for="capacity">Seats in the slot</label><input type="number" id="capacity" name="capacity" value="{{ result.capacity|default:1 }}" min="1" max="10"></div>
+  </div>
+  <p style="margin-top:16px">
+    <button class="btn" name="mode" value="safe">Run with the real booking service</button>
+    <button class="btn o" name="mode" value="naive">Run without the lock (for comparison)</button>
+  </p>
+</form>
+
+{% if result %}
+<div class="{% if result.confirmed > result.capacity %}refusal{% else %}msg success{% endif %}">
+  {% if result.mode == "safe" %}<b>Real booking service:</b> row lock on the slot, plus the uniqueness constraint.
+  {% else %}<b>No lock, no constraint:</b> each request reads the remaining seats, then writes.{% endif %}
+  <div class="stats">
+    <div><span>Requests</span><div class="big">{{ result.count }}</div></div>
+    <div><span>Seats</span><div class="big">{{ result.capacity }}</div></div>
+    <div><span>Bookings in the database</span><div class="big">{{ result.confirmed }}</div></div>
+    <div><span>Seats remaining</span><div class="big">{{ result.remaining }}</div></div>
+  </div>
+  {% if result.confirmed > result.capacity %}<b>Overbooked.</b> Several requests read the seat as free before any of them wrote. This is the failure the design prevents.
+  {% else %}Exactly {{ result.capacity }} request{{ result.capacity|pluralize }} won. Every other request received a named rejection and nothing was written for it.{% endif %}
+</div>
+<table>
+  <tr><th>Student</th><th>Outcome</th><th>Time</th></tr>
+  {% for r in result.results %}
+  <tr><td>{{ r.student }}</td><td class="mono">{% if r.won %}<b>{{ r.outcome }}</b>{% else %}{{ r.outcome }}{% endif %}</td><td class="muted">{{ r.ms }} ms</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>Other tools</h2>
+<table>
+  <tr><td><b>Expire reschedule offers now</b><br><span class="muted">Fast-forwards past the deadline, to show what happens when a student never answers.</span></td>
+      <td class="right"><form class="inline" method="post" action="{% url 'demo_expire_offers' %}">{% csrf_token %}<button class="btn o sm">Expire offers</button></form></td></tr>
+  <tr><td><b>Deliver queued notifications now</b><br><span class="muted">Runs one pass of the worker, in case the worker process is not running.</span></td>
+      <td class="right"><form class="inline" method="post" action="{% url 'demo_deliver_mail' %}">{% csrf_token %}<button class="btn o sm">Deliver</button></form></td></tr>
+  <tr><td><b>Reset demo data</b><br><span class="muted">Erases everything and reloads the starting data. You will be signed out.</span></td>
+      <td class="right"><form class="inline" method="post" action="{% url 'demo_reset' %}">{% csrf_token %}<button class="btn danger sm">Reset</button></form></td></tr>
+</table>
+{% endblock %}

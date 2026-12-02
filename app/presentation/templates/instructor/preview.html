@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Preview availability change: Open Hours{% endblock %}
+{% block content %}
+<h1>Preview availability change</h1>
+<p class="sub">{{ rule.section.label }}: {{ rule.day_name }} {{ rule.start_time|time:"g:i A" }} to {{ rule.end_time|time:"g:i A" }}
+  &rarr; {% if change.remove %}<b>removed</b>{% else %}<b>{{ new_day }} {{ change.start_time|time:"g:i A" }} to {{ change.end_time|time:"g:i A" }}</b>{% endif %}</p>
+
+{% if refusal %}
+<div class="refusal"><span class="code">{{ refusal.code }} {{ refusal.name }}</span><br>{{ refusal.message }} Nothing was changed. This preview is current.</div>
+{% endif %}
+
+<div class="note">
+  {% with count=preview.affected|length %}
+  <b>{{ count }} confirmed appointment{{ count|pluralize }} {{ count|pluralize:"is,are" }} affected.</b>
+  {% if count %}Nothing changes until a resolution is selected for every appointment.{% else %}No appointment needs a decision.{% endif %}
+  {% endwith %}
+</div>
+
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="step" value="apply">
+  <input type="hidden" name="fingerprint" value="{{ preview.fingerprint }}">
+  {% if change.remove %}<input type="hidden" name="remove" value="1">{% else %}
+  <input type="hidden" name="day" value="{{ change.day_of_week }}">
+  <input type="hidden" name="start" value="{{ change.start_time|time:'H:i' }}">
+  <input type="hidden" name="end" value="{{ change.end_time|time:'H:i' }}">{% endif %}
+
+  {% if preview.impacts %}
+  <table>
+    <tr><th>Appointment</th><th>Impact</th><th>Resolution</th><th>New time to offer</th></tr>
+    {% for impact in preview.impacts %}
+    <tr>
+      <td><b>{{ impact.appointment.student.display_name }}</b><br>{{ impact.appointment.starts_at|date:"D M j, g:i A" }}</td>
+      {% if impact.covered %}
+        <td>Still covered</td><td class="muted">No action needed</td><td></td>
+      {% else %}
+        <td>Outside new availability</td>
+        <td><select name="action_{{ impact.appointment.id }}" aria-label="Resolution for {{ impact.appointment.student.display_name }}">
+          <option value="">Choose...</option>
+          <option value="keep" {% if impact.chosen_action == "keep" %}selected{% endif %}>Keep at current time</option>
+          {% if impact.options %}<option value="reschedule" {% if impact.chosen_action == "reschedule" %}selected{% endif %}>Offer a new time</option>{% endif %}
+          <option value="cancel" {% if impact.chosen_action == "cancel" %}selected{% endif %}>Cancel</option>
+        </select></td>
+        <td>{% if impact.options %}<select name="when_{{ impact.appointment.id }}" aria-label="New time for {{ impact.appointment.student.display_name }}">
+          {% for value, moment in impact.options %}<option value="{{ value }}" {% if impact.chosen_when == value %}selected{% endif %}>{{ moment|date:"D M j, g:i A" }}</option>{% endfor %}
+        </select>{% else %}<span class="muted">No open times to offer</span>{% endif %}</td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="empty">No confirmed appointments under this availability.</p>{% endif %}
+
+  <p class="muted" style="margin-top:14px">Applying writes the availability update, the appointment outcomes and the event records together. If any part fails, none of it is saved. An offered time holds a seat for the student until they answer or the offer expires.</p>
+  <p style="display:flex; justify-content:space-between; margin-top:18px">
+    <a class="btn o" href="{% url 'instructor_dashboard' %}">Cancel change</a>
+    <button class="btn">Apply resolutions</button>
+  </p>
+</form>
+{% endblock %}

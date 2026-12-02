@@ -1,0 +1,48 @@
+# Runs the whole system locally: PostgreSQL, the web process and the notification worker.
+#   docker compose up --build
+# Then open http://localhost:8000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: openhours
+      POSTGRES_USER: openhours
+      POSTGRES_PASSWORD: openhours
+    volumes:
+      - openhours-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openhours -d openhours"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/container/Dockerfile
+    command: ["web"]
+    environment: &app-env
+      DATABASE_URL: postgresql://openhours:openhours@db:5432/openhours
+      SECRET_KEY: ${SECRET_KEY:-local-demo-secret-change-me}
+      DEBUG: ${DEBUG:-false}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-*}
+      TIME_ZONE: ${TIME_ZONE:-America/Chicago}
+    ports:
+      - "${PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: deploy/container/Dockerfile
+    command: ["worker"]
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  openhours-data:

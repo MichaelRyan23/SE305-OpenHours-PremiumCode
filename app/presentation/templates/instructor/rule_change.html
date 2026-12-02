@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Change availability: Open Hours{% endblock %}
+{% block content %}
+<h1>Change availability</h1>
+<p class="sub">{{ rule.section.label }}: {{ rule.day_name }} {{ rule.start_time|time:"g:i A" }} to {{ rule.end_time|time:"g:i A" }}</p>
+<div class="note">Nothing is saved on this page. The next step shows every confirmed appointment the change would affect.</div>
+<form method="post" style="max-width:640px">{% csrf_token %}
+  <input type="hidden" name="step" value="preview">
+  <div class="row">
+    <div><label for="day">Day</label><select id="day" name="day">{% for value, name in days %}<option value="{{ value }}" {% if value == rule.day_of_week %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+    <div><label for="start">From</label><input type="time" id="start" name="start" value="{{ rule.start_time|time:'H:i' }}" required></div>
+    <div><label for="end">To</label><input type="time" id="end" name="end" value="{{ rule.end_time|time:'H:i' }}" required></div>
+  </div>
+  <p style="margin-top:18px"><a class="btn o" href="{% url 'instructor_dashboard' %}">Back</a> <button class="btn">Preview impact</button></p>
+</form>
+<h2>Remove this availability</h2>
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="step" value="preview"><input type="hidden" name="remove" value="1">
+  <button class="btn danger">Preview removing it</button>
+</form>
+{% endblock %}

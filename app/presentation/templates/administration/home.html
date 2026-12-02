@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Administration: Open Hours{% endblock %}
+{% block content %}
+<h1>Administration</h1>
+<p class="sub">Rosters, users and roles.</p>
+<p><a class="btn" href="{% url 'admin:index' %}">Manage users, sections and rosters</a> <a class="btn o" href="{% url 'event_log' %}">Event log</a></p>
+<h2>Notification queue</h2>
+<table>
+  <tr><th>Queued</th><th>To</th><th>Subject</th><th>State</th><th>Attempts</th></tr>
+  {% for n in outbox %}
+  <tr><td>{{ n.created_at|date:"M j, g:i:s A" }}</td><td>{{ n.recipient.display_name }}</td><td>{{ n.subject }}</td><td><span class="tag">{{ n.get_state_display }}</span></td><td>{{ n.attempts }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="empty">Nothing queued.</td></tr>
+  {% endfor %}
+</table>
+<p class="muted" style="margin-top:12px">Messages are queued inside the booking transaction and delivered afterward by the worker process.</p>
+{% endblock %}

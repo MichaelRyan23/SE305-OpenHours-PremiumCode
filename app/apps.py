@@ -1,0 +1,6 @@
+from django.apps import AppConfig
+
+
+class OpenHoursConfig(AppConfig):
+    name = "app"
+    verbose_name = "Open Hours"

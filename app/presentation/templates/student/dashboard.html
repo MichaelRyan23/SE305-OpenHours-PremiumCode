@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load openhours %}
+{% block title %}My appointments: Open Hours{% endblock %}
+{% block content %}
+<h1>My appointments</h1>
+<p class="sub">Upcoming office-hour appointments for {{ user.display_name }}.</p>
+<p><a class="btn" href="{% url 'book' %}">Book an appointment</a></p>
+
+{% if offers %}
+<h2>A new time was offered</h2>
+{% for offer in offers %}
+<div class="note">
+  <b>{{ offer.appointment.section.label }}</b> with {{ offer.appointment.instructor.display_name }}<br>
+  Your instructor changed their availability. Current time: <b>{{ offer.appointment.starts_at|date:"D M j, g:i A" }}</b>.
+  Offered time: <b>{{ offer.proposed_slot.starts_at|date:"D M j, g:i A" }}</b>.<br>
+  <span class="muted">A seat is held for you until {{ offer.expires_at|date:"D M j, g:i A" }}. If you do nothing, your current appointment is kept.</span>
+  <p style="margin:10px 0 0">
+    <form class="inline" method="post" action="{% url 'offer_answer' offer.id 'accept' %}">{% csrf_token %}<button class="btn sm">Accept new time</button></form>
+    <form class="inline" method="post" action="{% url 'offer_answer' offer.id 'decline' %}">{% csrf_token %}<button class="btn o sm">Decline</button></form>
+  </p>
+</div>
+{% endfor %}
+{% endif %}
+
+<h2>Upcoming</h2>
+{% if upcoming %}
+<table>
+  <tr><th>When</th><th>Section</th><th>With</th><th>Topic</th><th></th></tr>
+  {% for a in upcoming %}
+  <tr>
+    <td><b>{{ a.starts_at|date:"D M j" }}</b><br>{{ a.starts_at|date:"g:i" }} to {{ a.ends_at|date:"g:i A" }}
+        {% if a.outside_availability %}<br><span class="tag">kept after an availability change</span>{% endif %}</td>
+    <td>{{ a.section.label }}</td><td>{{ a.instructor.display_name }}</td><td>{{ a.topic|default:"" }}</td>
+    <td class="right"><form class="inline" method="post" action="{% url 'student_cancel' a.id %}">{% csrf_token %}<button class="btn danger sm">Cancel</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">Nothing booked yet.</p>{% endif %}
+
+{% if waiting %}
+<h2>Waitlists</h2>
+<table>
+  <tr><th>Slot</th><th>Section</th><th>Your place</th><th></th></tr>
+  {% for entry in waiting %}
+  <tr><td>{{ entry.slot.starts_at|date:"D M j, g:i A" }}</td><td>{{ entry.slot.section.label }}</td><td>Number {{ entry.position }} in line</td>
+      <td class="right"><form class="inline" method="post" action="{% url 'waitlist_leave' entry.id %}">{% csrf_token %}<button class="btn o sm">Leave</button></form></td></tr>
+  {% endfor %}
+</table>
+<p class="muted">If a seat opens, the first eligible person in line is booked automatically.</p>
+{% endif %}
+
+<div class="grid2">
+<div>
+<h2>History</h2>
+{% if history %}
+<table>
+  {% for a in history %}
+  <tr><td>{{ a.starts_at|date:"D M j, g:i A" }}<br><span class="muted">{{ a.section.label }}</span>
+    {% for note in shared_notes|dictlookup:a.id %}<br><span class="muted">Note from instructor: {{ note.body }}</span>{% endfor %}</td>
+    <td class="right"><span class="tag">{{ a.get_state_display }}</span></td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No past appointments.</p>{% endif %}
+</div>
+<div>
+<h2>Notifications</h2>
+{% if inbox %}
+<table>
+  {% for n in inbox %}<tr><td>{{ n.subject }}<br><span class="muted">{{ n.created_at|date:"M j, g:i A" }}, {{ n.get_state_display|lower }}</span></td></tr>{% endfor %}
+</table>
+{% else %}<p class="empty">No notifications yet.</p>{% endif %}
+<p class="muted" style="font-size:14px">Calendar feed (RFC 5545), for Google Calendar, Outlook or Apple Calendar:<br><span class="mono">{{ feed_url }}</span></p>
+</div>
+</div>
+{% endblock %}

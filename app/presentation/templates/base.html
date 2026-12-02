@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Open Hours{% endblock %}</title>
+<style>
+  :root { --navy:#18233B; --gold:#C5A347; --ink:#1A1A1A; --mute:#5A6475; --line:#C3CEDF; --pale:#EEF2F8; --red:#9B2C2C; --redbg:#FBEDED; --green:#1F5C3D; --greenbg:#E9F3ED; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Calibri, "Segoe UI", Arial, sans-serif; color:var(--ink); background:#fff; font-size:16px; line-height:1.45; }
+  header.bar { background:var(--navy); color:#fff; display:flex; align-items:center; gap:22px; padding:12px 24px; }
+  header.bar .brand { font-weight:700; letter-spacing:.04em; color:#fff; text-decoration:none; }
+  header.bar .brand span { color:var(--gold); }
+  header.bar nav { display:flex; gap:18px; flex:1; }
+  header.bar a { color:#fff; text-decoration:none; }
+  header.bar nav a:hover { text-decoration:underline; }
+  header.bar .who { color:var(--line); font-size:14px; }
+  header.bar form { margin:0; }
+  header.bar button { background:none; border:1px solid var(--line); color:#fff; border-radius:4px; padding:4px 10px; cursor:pointer; font:inherit; font-size:14px; }
+  main { max-width:1040px; margin:0 auto; padding:26px 24px 60px; }
+  h1 { font-size:28px; color:var(--navy); margin:0 0 4px; }
+  h2 { font-size:20px; color:var(--navy); margin:30px 0 10px; }
+  p.sub { color:var(--mute); margin:0 0 18px; }
+  table { border-collapse:collapse; width:100%; }
+  th { background:var(--navy); color:#fff; text-align:left; padding:8px 12px; font-size:14px; }
+  td { border-bottom:1px solid var(--line); padding:9px 12px; vertical-align:top; }
+  .empty { color:var(--mute); padding:10px 0; }
+  .btn { display:inline-block; background:var(--navy); color:#fff; border:1px solid var(--navy); border-radius:5px; padding:9px 20px; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; }
+  .btn.o { background:#fff; color:var(--navy); font-weight:400; }
+  .btn.sm { padding:4px 12px; font-size:14px; }
+  .btn.danger { background:#fff; color:var(--red); border-color:var(--red); font-weight:400; }
+  form.inline { display:inline; }
+  label { display:block; font-weight:700; margin:14px 0 5px; }
+  select, input[type=text], input[type=password], input[type=time], input[type=number], textarea { font:inherit; border:1px solid var(--mute); border-radius:4px; padding:8px 10px; width:100%; background:#fff; }
+  textarea { min-height:78px; }
+  .row { display:flex; gap:18px; flex-wrap:wrap; } .row > div { flex:1; min-width:180px; }
+  .note { border:1px solid var(--line); background:var(--pale); border-radius:6px; padding:12px 16px; margin:14px 0; }
+  .note b { color:var(--navy); }
+  .msg { border-radius:6px; padding:11px 16px; margin:0 0 16px; border:1px solid var(--line); background:var(--pale); }
+  .msg.success { border-color:var(--green); background:var(--greenbg); }
+  .msg.error, .refusal { border:1px solid var(--red); background:var(--redbg); border-radius:6px; padding:12px 16px; margin:0 0 16px; }
+  .refusal .code { font-family:Consolas, monospace; font-weight:700; color:var(--red); }
+  .tag { display:inline-block; font-size:13px; border:1px solid var(--line); border-radius:4px; padding:1px 7px; color:var(--mute); }
+  .slot { display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:5px; padding:10px 14px; margin-bottom:8px; background:var(--pale); font-weight:400; }
+  .slot.full { background:#fff; border-style:dashed; }
+  .slot input { width:auto; } .slot .time { font-weight:700; flex:1; } .slot .seats { color:var(--mute); }
+  .mono { font-family:Consolas, monospace; font-size:14px; }
+  .muted { color:var(--mute); } .right { text-align:right; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 34px; } @media (max-width:800px) { .grid2 { grid-template-columns:1fr; } }
+  .big { font-size:34px; font-weight:700; color:var(--navy); line-height:1.1; }
+  .stats { display:flex; gap:34px; margin:14px 0; } .stats div span { display:block; color:var(--mute); font-size:14px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="{% url 'home' %}">OPEN HOURS <span>{</span></a>
+  <nav>
+  {% if user.is_authenticated %}
+    {% if user.role == "student" %}
+      <a href="{% url 'student_dashboard' %}">My appointments</a><a href="{% url 'book' %}">Book</a>
+    {% elif user.teaches %}
+      <a href="{% url 'instructor_dashboard' %}">Schedule</a><a href="{% url 'instructor_appointments' %}">Appointments and notes</a><a href="{% url 'event_log' %}">Event log</a>
+    {% else %}
+      <a href="{% url 'administration' %}">Administration</a><a href="{% url 'event_log' %}">Event log</a>
+    {% endif %}
+    {% if DEMO_MODE %}<a href="{% url 'demo_tools' %}">Demo tools</a>{% endif %}
+  {% endif %}
+  </nav>
+  {% if user.is_authenticated %}
+    <span class="who">{{ user.display_name }} ({{ user.get_role_display }})</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>
+  {% endif %}
+</header>
+<main>
+  {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

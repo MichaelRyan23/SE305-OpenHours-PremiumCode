@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Schedule: Open Hours{% endblock %}
+{% block content %}
+<h1>Schedule</h1>
+<p class="sub">Availability and upcoming appointments for {{ user.display_name }}.</p>
+
+<h2>Weekly availability</h2>
+{% if rules %}
+<table>
+  <tr><th>Day</th><th>Time</th><th>Section</th><th>Slots</th><th></th></tr>
+  {% for rule in rules %}
+  <tr><td><b>{{ rule.day_name }}</b></td><td>{{ rule.start_time|time:"g:i A" }} to {{ rule.end_time|time:"g:i A" }}</td>
+      <td>{{ rule.section.label }}</td><td>{{ rule.slot_minutes }} minutes, {{ rule.capacity }} seat{{ rule.capacity|pluralize }} each</td>
+      <td class="right"><a class="btn o sm" href="{% url 'rule_change' rule.id %}">Change</a></td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No availability published yet.</p>{% endif %}
+<p style="margin-top:12px"><a class="btn o sm" href="{% url 'rule_new' %}">Add availability</a></p>
+
+{% if offers %}
+<h2>Reschedule offers waiting for an answer</h2>
+<table>
+  <tr><th>Student</th><th>Current time</th><th>Offered time</th><th>Seat held until</th></tr>
+  {% for offer in offers %}
+  <tr><td>{{ offer.appointment.student.display_name }}</td><td>{{ offer.appointment.starts_at|date:"D M j, g:i A" }}</td>
+      <td>{{ offer.proposed_slot.starts_at|date:"D M j, g:i A" }}</td><td>{{ offer.expires_at|date:"D M j, g:i A" }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>Upcoming appointments</h2>
+{% if upcoming %}
+<table>
+  <tr><th>When</th><th>Student</th><th>Section</th><th>Topic</th><th></th></tr>
+  {% for a in upcoming %}
+  <tr><td><b>{{ a.starts_at|date:"D M j" }}</b><br>{{ a.starts_at|date:"g:i" }} to {{ a.ends_at|date:"g:i A" }}
+        {% if a.outside_availability %}<br><span class="tag">outside current availability</span>{% endif %}</td>
+      <td>{{ a.student.display_name }}</td><td>{{ a.section.label }}</td><td>{{ a.topic|default:"" }}</td>
+      <td class="right"><a class="btn o sm" href="{% url 'appointment_history' a.id %}">History</a>
+        <form class="inline" method="post" action="{% url 'instructor_cancel' a.id %}">{% csrf_token %}<button class="btn danger sm">Cancel</button></form></td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No upcoming appointments.</p>{% endif %}
+{% endblock %}

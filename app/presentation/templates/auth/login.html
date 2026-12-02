@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign in: Open Hours{% endblock %}
+{% block content %}
+<h1>Sign in</h1>
+<p class="sub">Course-aware booking for office hours.</p>
+<div class="grid2">
+  <div>
+    <form method="post">{% csrf_token %}
+      <label for="username">Username</label><input type="text" id="username" name="username" autocomplete="username">
+      <label for="password">Password</label><input type="password" id="password" name="password" autocomplete="current-password">
+      <p style="margin-top:18px"><button class="btn">Sign in</button></p>
+    </form>
+  </div>
+  {% if accounts %}
+  <div>
+    <h2 style="margin-top:6px">Demo accounts</h2>
+    <p class="muted" style="margin-top:0">Demo mode is on. Every account below is synthetic. Click one to sign in as that person, or use the form with the password <span class="mono">openhours-demo</span>.</p>
+    <table>
+      {% for account in accounts %}
+      <tr><td><b>{{ account.display_name }}</b><br><span class="muted">{{ account.get_role_display }}, username <span class="mono">{{ account.username }}</span></span></td>
+          <td class="right"><form class="inline" method="post" action="{% url 'demo_login' %}">{% csrf_token %}<input type="hidden" name="username" value="{{ account.username }}"><button class="btn o sm">Sign in</button></form></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

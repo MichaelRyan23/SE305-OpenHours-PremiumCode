@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Appointments and notes: Open Hours{% endblock %}
+{% block content %}
+<h1>Appointments and notes</h1>
+<p class="sub">Topics and private notes on this page are never shown to students.</p>
+{% if appointments %}
+<table>
+  <tr><th>When</th><th>Student</th><th>Topic and notes</th><th>Status</th><th></th></tr>
+  {% for a in appointments %}
+  <tr>
+    <td><b>{{ a.starts_at|date:"D M j" }}</b><br>{{ a.starts_at|date:"g:i A" }}</td>
+    <td>{{ a.student.display_name }}<br><span class="muted">{{ a.section.label }}</span></td>
+    <td>{{ a.topic|default:"" }}
+      {% for note in a.notes.all %}<br><span class="tag">{{ note.get_visibility_display }}</span> {{ note.body }}{% endfor %}
+      <form method="post" action="{% url 'add_note' a.id %}" style="display:flex; gap:8px; margin-top:8px; align-items:center">{% csrf_token %}
+        <input type="text" name="body" placeholder="Add a note" aria-label="Note for {{ a.student.display_name }}">
+        <label style="margin:0; font-weight:400; white-space:nowrap"><input type="checkbox" name="shared" value="1" style="width:auto"> share</label>
+        <button class="btn o sm">Save</button>
+      </form></td>
+    <td><span class="tag">{{ a.get_state_display }}</span></td>
+    <td class="right"><a class="btn o sm" href="{% url 'appointment_history' a.id %}">History</a>
+      {% if a.state == "confirmed" and a.starts_at <= now %}
+      <form class="inline" method="post" action="{% url 'no_show' a.id %}">{% csrf_token %}<button class="btn o sm">Mark no-show</button></form>
+      {% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No appointments yet.</p>{% endif %}
+{% endblock %}

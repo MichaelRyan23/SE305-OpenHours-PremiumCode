@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Appointment history: Open Hours{% endblock %}
+{% block content %}
+<h1>Appointment history</h1>
+<p class="sub">{{ appointment.student.display_name }} with {{ appointment.instructor.display_name }}, {{ appointment.starts_at|date:"D M j, g:i A" }}
+  <span class="tag">{{ appointment.get_state_display }}</span></p>
+<table>
+  <tr><th>Recorded</th><th>Event</th><th>By</th><th>Details</th></tr>
+  {% for e in events %}
+  <tr><td>{{ e.occurred_at|date:"M j, g:i:s A" }}</td><td class="mono">{{ e.type }}</td><td>{{ e.actor_name }}</td><td class="muted">{{ e.details }}</td></tr>
+  {% endfor %}
+</table>
+<p class="muted" style="margin-top:12px">Each row was written in the same transaction as the change it records. Rows cannot be edited or removed.</p>
+{% endblock %}

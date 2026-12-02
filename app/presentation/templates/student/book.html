@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Book an appointment: Open Hours{% endblock %}
+{% block content %}
+<h1>Book an appointment</h1>
+<p class="sub">Select an eligible section, date, and available slot.</p>
+
+{% if not sections %}
+  <p class="empty">You are not enrolled in a section that offers appointments.</p>
+{% else %}
+
+{% if refusal %}
+<div class="refusal">
+  <span class="code">{{ refusal.code }} {{ refusal.name }}</span><br>{{ refusal.message }} Nothing was booked.
+  {% if refusal.offers_waitlist and selected_slot %}
+  <form method="post" action="{% url 'waitlist_join' %}" style="margin-top:10px">{% csrf_token %}
+    <input type="hidden" name="slot" value="{{ selected_slot }}"><button class="btn sm">Join the waitlist for this slot</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+{% if error_text %}<div class="msg error">{{ error_text }}</div>{% endif %}
+
+<form method="get" id="pick">
+  <div class="row">
+    <div style="flex:1.6"><label for="section">Section</label>
+      <select id="section" name="section" onchange="this.form.submit()">
+        {% for s in sections %}<option value="{{ s.id }}" {% if s.id == section.id %}selected{% endif %}>{{ s.label }}</option>{% endfor %}
+      </select></div>
+    <div><label for="date">Date</label>
+      <select id="date" name="date" onchange="this.form.submit()">
+        {% for d in days %}<option value="{{ d|date:'Y-m-d' }}" {% if d == day %}selected{% endif %}>{{ d|date:"D, M j" }}</option>{% empty %}<option>No open dates</option>{% endfor %}
+      </select></div>
+  </div>
+  <noscript><button class="btn o sm" style="margin-top:8px">Show times</button></noscript>
+</form>
+<p class="muted" style="margin:6px 0 0">With {{ section.instructor.display_name }}. Up to {{ section.weekly_booking_limit }} per week, bookable {{ section.booking_window_days }} days ahead.</p>
+
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="section" value="{{ section.id }}">
+  {% if day %}<input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">{% endif %}
+  <label>Available times</label>
+  {% for slot in slots %}
+    {% if slot.remaining > 0 %}
+    <label class="slot"><input type="radio" name="slot" value="{{ slot.id }}" {% if selected_slot == slot.id|stringformat:"s" %}checked{% endif %}>
+      <span class="time">{{ slot.starts_at|date:"g:i" }} to {{ slot.ends_at|date:"g:i A" }}</span>
+      <span class="seats">{{ slot.remaining }} seat{{ slot.remaining|pluralize }}</span></label>
+    {% else %}
+    <div class="slot full"><span class="time">{{ slot.starts_at|date:"g:i" }} to {{ slot.ends_at|date:"g:i A" }}</span>
+      <span class="seats">Full{% if slot.waiting %}, {{ slot.waiting }} waiting{% endif %}</span>
+      <button class="btn o sm" form="wait-{{ slot.id }}">Join waitlist</button></div>
+    {% endif %}
+  {% empty %}
+    <p class="empty">No open times on this date.</p>
+  {% endfor %}
+  <label for="topic">Topic (visible to the instructor)</label>
+  <textarea id="topic" name="topic" placeholder="Describe what you want to discuss...">{{ topic }}</textarea>
+  <p class="right" style="margin-top:16px"><button class="btn">Confirm booking</button></p>
+</form>
+{% for slot in slots %}{% if slot.remaining <= 0 %}
+<form id="wait-{{ slot.id }}" method="post" action="{% url 'waitlist_join' %}">{% csrf_token %}<input type="hidden" name="slot" value="{{ slot.id }}"></form>
+{% endif %}{% endfor %}
+{% endif %}
+{% endblock %}
