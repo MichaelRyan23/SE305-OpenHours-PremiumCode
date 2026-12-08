@@ -11,7 +11,7 @@ urlpatterns = [
     path("", auth.home, name="home"),
     path("login/", auth.login_view, name="login"),
     path("logout/", auth.logout_view, name="logout"),
-    path("demo/login/", auth.demo_login, name="demo_login"),
+    path("tools/login/", auth.quick_login, name="quick_login"),
 
     path("student/", student.dashboard, name="student_dashboard"),
     path("book/", student.book, name="book"),
@@ -32,8 +32,8 @@ urlpatterns = [
     path("events/", history.event_log, name="event_log"),
 
     path("administration/", administration.administration, name="administration"),
-    path("demo/", administration.demo_tools, name="demo_tools"),
-    path("demo/expire-offers/", administration.demo_expire_offers, name="demo_expire_offers"),
-    path("demo/deliver-mail/", administration.demo_deliver_mail, name="demo_deliver_mail"),
-    path("demo/reset/", administration.demo_reset, name="demo_reset"),
+    path("tools/", administration.tools, name="tools"),
+    path("tools/expire-offers/", administration.expire_offers, name="tools_expire_offers"),
+    path("tools/deliver-notifications/", administration.deliver_notifications, name="tools_deliver_notifications"),
+    path("tools/reload-sample-data/", administration.reload_sample_data, name="tools_reload_sample_data"),
 ]

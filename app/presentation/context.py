@@ -1,5 +1,5 @@
 from django.conf import settings
 
 
-def demo_mode(request):
-    return {"DEMO_MODE": settings.DEMO_MODE}
+def evaluation_tools(request):
+    return {"EVALUATION_TOOLS": settings.EVALUATION_TOOLS}

@@ -23,9 +23,10 @@ services:
     command: ["web"]
     environment: &app-env
       DATABASE_URL: postgresql://openhours:openhours@db:5432/openhours
-      SECRET_KEY: ${SECRET_KEY:-local-demo-secret-change-me}
+      SECRET_KEY: ${SECRET_KEY:-local-development-secret-change-me}
       DEBUG: ${DEBUG:-false}
-      DEMO_MODE: ${DEMO_MODE:-true}
+      LOAD_SAMPLE_DATA: ${LOAD_SAMPLE_DATA:-true}
+      EVALUATION_TOOLS: ${EVALUATION_TOOLS:-false}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-*}
       TIME_ZONE: ${TIME_ZONE:-America/Chicago}
     ports:

@@ -82,7 +82,7 @@ def decline(proposal_id, student_id):
 
 
 def expire_due(force=False):
-    """Expire every pending offer past its deadline. With force=True (demo only), expire all pending offers now."""
+    """Expire every pending offer past its deadline. With force=True (evaluation tools only), expire all pending offers now."""
     count = 0
     for proposal_id in scheduling.pending_proposal_ids(None if force else now()):
         with tx.atomic():

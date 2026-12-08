@@ -1,4 +1,4 @@
-"""Synthetic demo data. Every person, course and appointment here is invented."""
+"""Synthetic sample data. Every person, course and appointment here is invented."""
 from datetime import time, timedelta
 
 from django.contrib.auth.hashers import make_password
@@ -7,11 +7,11 @@ from app.business import availability
 from app.business.booking import service as booking
 from app.persistence import transactions as tx
 from app.persistence.models import Course, Enrollment, Section, User
-from app.persistence.repositories import demo as demo_repo
+from app.persistence.repositories import maintenance
 from app.persistence.repositories import events, scheduling
 from app.shared.time import combine_local, local, now
 
-DEMO_PASSWORD = "openhours-demo"
+SAMPLE_PASSWORD = "openhours-sample"
 TERM = "Fall 2026"
 
 PEOPLE = [
@@ -30,8 +30,8 @@ PEOPLE = [
 
 
 def reset():
-    """Wipe everything and load the demo data again."""
-    demo_repo.truncate_everything()
+    """Erase everything and load the sample data again."""
+    maintenance.truncate_everything()
     return seed()
 
 
@@ -39,7 +39,7 @@ def seed():
     if User.objects.filter(username="mhale").exists():
         return False
     with tx.atomic():
-        password = make_password(DEMO_PASSWORD)  # Argon2id
+        password = make_password(SAMPLE_PASSWORD)  # Argon2id
         users = {}
         for username, first, last, role in PEOPLE:
             users[username] = User.objects.create(
@@ -99,10 +99,10 @@ def _next_weekday(weekday):
 
 
 def race_fixture(count):
-    """A hidden section and `count` hidden students, used only by the race test."""
+    """A hidden section and `count` hidden students, used only by the concurrency test."""
     host, _ = User.objects.get_or_create(username="race_host", defaults={
         "first_name": "Race", "last_name": "Host", "role": "instructor", "password": "!"})
-    course, _ = Course.objects.get_or_create(code="DEMO 101", term=TERM, defaults={"title": "Race Test"})
+    course, _ = Course.objects.get_or_create(code="TEST 101", term=TERM, defaults={"title": "Concurrency Test"})
     section, _ = Section.objects.get_or_create(course=course, instructor=host, number="R",
                                                defaults={"weekly_booking_limit": 1000, "booking_window_days": 30})
     students = []

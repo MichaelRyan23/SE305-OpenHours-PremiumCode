@@ -16,7 +16,7 @@ class HttpFlowTests(TestCase):
         self.slot = support.slot(self.section)
 
     def test_pages_require_sign_in(self):
-        for name in ("student_dashboard", "book", "instructor_dashboard", "event_log", "demo_tools"):
+        for name in ("student_dashboard", "book", "instructor_dashboard", "event_log", "tools"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 302, name)
 
     def test_roles_are_enforced_on_the_server(self):
@@ -59,12 +59,32 @@ class HttpFlowTests(TestCase):
         self.assertIn("BEGIN:VEVENT", feed)
         self.assertNotIn("Secret topic", feed)
 
-    @override_settings(DEMO_MODE=False)
-    def test_demo_shortcuts_do_not_exist_outside_demo_mode(self):
-        self.assertEqual(self.client.post(reverse("demo_login"), {"username": "first"}).status_code, 404)
-        self.client.force_login(self.instructor)
-        self.assertEqual(self.client.get(reverse("demo_tools")).status_code, 404)
-        self.assertEqual(self.client.post(reverse("demo_reset")).status_code, 404)
+    def test_evaluation_tools_do_not_exist_unless_turned_on(self):
+        administrator = support.user("boss", "administrator")
+        self.assertEqual(self.client.post(reverse("quick_login"), {"username": "first"}).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("login")), "Sample accounts")
+        self.client.force_login(administrator)
+        self.assertEqual(self.client.get(reverse("tools")).status_code, 404)
+        self.assertEqual(self.client.post(reverse("tools_reload_sample_data")).status_code, 404)
+
+    @override_settings(EVALUATION_TOOLS=True)
+    def test_evaluation_tools_are_for_administrators_only(self):
+        administrator = support.user("boss", "administrator")
+        self.assertContains(self.client.get(reverse("login")), "Sample accounts")
+        self.assertRedirects(self.client.post(reverse("quick_login"), {"username": "first"}), reverse("home"),
+                             fetch_redirect_response=False)
+        self.assertEqual(self.client.get(reverse("tools")).status_code, 403)
+        self.assertEqual(self.client.post(reverse("tools_reload_sample_data")).status_code, 403)
+        self.client.force_login(administrator)
+        self.assertEqual(self.client.get(reverse("tools")).status_code, 200)
+
+    def test_createsuperuser_makes_an_administrator(self):
+        from django.contrib.auth import get_user_model
+
+        owner = get_user_model().objects.create_superuser("owner", "owner@openhours.example", "a-long-password")
+        self.assertEqual(owner.role, "administrator")
+        self.client.force_login(owner)
+        self.assertRedirects(self.client.get(reverse("home")), reverse("administration"))
 
     def test_passwords_are_stored_with_argon2id(self):
         self.first.set_password("a-long-password")

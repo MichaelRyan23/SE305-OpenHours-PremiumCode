@@ -62,8 +62,8 @@
       <a href="{% url 'instructor_dashboard' %}">Schedule</a><a href="{% url 'instructor_appointments' %}">Appointments and notes</a><a href="{% url 'event_log' %}">Event log</a>
     {% else %}
       <a href="{% url 'administration' %}">Administration</a><a href="{% url 'event_log' %}">Event log</a>
+      {% if EVALUATION_TOOLS %}<a href="{% url 'tools' %}">Evaluation tools</a>{% endif %}
     {% endif %}
-    {% if DEMO_MODE %}<a href="{% url 'demo_tools' %}">Demo tools</a>{% endif %}
   {% endif %}
   </nav>
   {% if user.is_authenticated %}

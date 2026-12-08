@@ -16,16 +16,16 @@ def login_view(request):
             login(request, user)
             return redirect("home")
         messages.error(request, "That username and password do not match an account.")
-    accounts = identity.demo_accounts() if settings.DEMO_MODE else []
+    accounts = identity.sample_accounts() if settings.EVALUATION_TOOLS else []
     return render(request, "auth/login.html", {"accounts": accounts})
 
 
 @require_POST
-def demo_login(request):
-    """One-click sign-in as a synthetic account. Exists only in demo mode."""
-    if not settings.DEMO_MODE:
+def quick_login(request):
+    """One-click sign-in as a sample account. Exists only while EVALUATION_TOOLS is on."""
+    if not settings.EVALUATION_TOOLS:
         raise Http404
-    account = identity.demo_accounts().filter(username=request.POST.get("username", "")).first()
+    account = identity.sample_accounts().filter(username=request.POST.get("username", "")).first()
     if account is None:
         raise Http404
     login(request, account, backend="django.contrib.auth.backends.ModelBackend")

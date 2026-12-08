@@ -11,8 +11,17 @@ the design rather than plain storage:
 import secrets
 
 from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import UserManager as DjangoUserManager
 from django.db import models
 from django.db.models import F, Q
+
+
+class UserManager(DjangoUserManager):
+    """Accounts made with `manage.py createsuperuser` are administrators, so a new install has someone who can manage it."""
+
+    def create_superuser(self, username, email=None, password=None, **extra_fields):
+        extra_fields.setdefault("role", "administrator")
+        return super().create_superuser(username, email, password, **extra_fields)
 
 
 class User(AbstractUser):
@@ -24,6 +33,8 @@ class User(AbstractUser):
 
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
     calendar_token = models.CharField(max_length=64, unique=True, editable=False)
+
+    objects = UserManager()
 
     def save(self, *args, **kwargs):
         if not self.calendar_token:
@@ -270,12 +281,12 @@ class NotificationJob(models.Model):
         ordering = ["-created_at", "-id"]
 
 
-class NaiveDemoSlot(models.Model):
-    """Used only by the race test's comparison run. It has no lock and no constraint, on purpose."""
+class UnprotectedSlot(models.Model):
+    """Used only by the concurrency test's comparison run. It has no lock and no constraint, on purpose."""
 
     remaining = models.IntegerField(default=1)
 
 
-class NaiveDemoBooking(models.Model):
-    slot = models.ForeignKey(NaiveDemoSlot, on_delete=models.CASCADE, related_name="bookings")
+class UnprotectedBooking(models.Model):
+    slot = models.ForeignKey(UnprotectedSlot, on_delete=models.CASCADE, related_name="bookings")
     student_name = models.CharField(max_length=80)

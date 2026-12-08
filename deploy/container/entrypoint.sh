@@ -10,8 +10,9 @@ done
 case "${1:-web}" in
   web)
     python manage.py migrate --noinput
-    if [ "${DEMO_MODE:-true}" = "true" ]; then
-      python manage.py seed_demo
+    # Synthetic accounts, courses and availability, so there is something to sign in to.
+    if [ "${LOAD_SAMPLE_DATA:-false}" = "true" ]; then
+      python manage.py load_sample_data
     fi
     exec gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-8000}" --workers 2 --threads 8 --timeout 60
     ;;

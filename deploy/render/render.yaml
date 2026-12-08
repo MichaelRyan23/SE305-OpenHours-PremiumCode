@@ -1,4 +1,4 @@
-# Render blueprint (ADR-009). Not used for the class demo, which runs locally.
+# Render blueprint (ADR-009). The project has been run locally so far; this is the hosting configuration.
 # The same image runs here unchanged: nothing in the application knows its host (NFR-9).
 services:
   - type: web
@@ -13,8 +13,10 @@ services:
         generateValue: true
       - key: DEBUG
         value: "false"
-      - key: DEMO_MODE
+      - key: LOAD_SAMPLE_DATA
         value: "true"
+      - key: EVALUATION_TOOLS
+        value: "false"
   - type: worker
     name: open-hours-worker
     runtime: docker

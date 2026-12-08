@@ -19,9 +19,10 @@ DEBUG = env_bool("DEBUG", True)
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "*").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
-# Demo mode turns on one-click sign-in, the race test page and the demo data
-# reset. It must be off for any deployment that holds real accounts.
-DEMO_MODE = env_bool("DEMO_MODE", True)
+# Optional tools for evaluating the system with the sample data: one-click
+# sign-in, the concurrency test and a data reload. Off unless asked for, and it
+# must stay off for any deployment that holds real accounts.
+EVALUATION_TOOLS = env_bool("EVALUATION_TOOLS", False)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -57,7 +58,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "app.presentation.context.demo_mode",
+                "app.presentation.context.evaluation_tools",
             ],
         },
     },

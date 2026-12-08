@@ -8,7 +8,7 @@ import threading
 from django.db import IntegrityError, connection, transaction
 from django.test import TransactionTestCase
 
-from app.business.booking import race_demo
+from app.business.booking import race_check
 from app.business.booking import service as booking
 from app.persistence.models import Appointment, Slot
 from app.shared.errors import DomainError
@@ -105,7 +105,7 @@ class BookingRaceTests(TransactionTestCase):
         self.assertEqual(Appointment.objects.count(), 0)
 
     def test_race_test_tool_safe_and_naive(self):
-        safe = race_demo.run_safe(count=15, capacity=1)
+        safe = race_check.run_safe(count=15, capacity=1)
         self.assertEqual((safe["winners"], safe["confirmed"], safe["remaining"]), (1, 1, 0))
-        naive = race_demo.run_naive(count=15, capacity=1)
+        naive = race_check.run_naive(count=15, capacity=1)
         self.assertGreater(naive["confirmed"], 1)  # the unprotected version overbooks

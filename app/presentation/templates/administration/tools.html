@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Demo tools: Open Hours{% endblock %}
+{% block title %}Evaluation tools: Open Hours{% endblock %}
 {% block content %}
-<h1>Demo tools</h1>
-<p class="sub">Available only while demo mode is on.</p>
+<h1>Evaluation tools</h1>
+<p class="sub">For checking the system with the sample data. Available to administrators while EVALUATION_TOOLS is on.</p>
 
-<h2>Race test</h2>
+<h2>Concurrency test</h2>
 <p>Many students request the same slot at the same instant. Each request runs on its own thread with its own database connection, and all are released together.</p>
 <form method="post" style="max-width:760px">{% csrf_token %}
   <div class="row">
@@ -40,11 +40,11 @@
 
 <h2>Other tools</h2>
 <table>
-  <tr><td><b>Expire reschedule offers now</b><br><span class="muted">Fast-forwards past the deadline, to show what happens when a student never answers.</span></td>
-      <td class="right"><form class="inline" method="post" action="{% url 'demo_expire_offers' %}">{% csrf_token %}<button class="btn o sm">Expire offers</button></form></td></tr>
+  <tr><td><b>Expire reschedule offers now</b><br><span class="muted">Fast-forwards past the deadline, to see what happens when a student never answers.</span></td>
+      <td class="right"><form class="inline" method="post" action="{% url 'tools_expire_offers' %}">{% csrf_token %}<button class="btn o sm">Expire offers</button></form></td></tr>
   <tr><td><b>Deliver queued notifications now</b><br><span class="muted">Runs one pass of the worker, in case the worker process is not running.</span></td>
-      <td class="right"><form class="inline" method="post" action="{% url 'demo_deliver_mail' %}">{% csrf_token %}<button class="btn o sm">Deliver</button></form></td></tr>
-  <tr><td><b>Reset demo data</b><br><span class="muted">Erases everything and reloads the starting data. You will be signed out.</span></td>
-      <td class="right"><form class="inline" method="post" action="{% url 'demo_reset' %}">{% csrf_token %}<button class="btn danger sm">Reset</button></form></td></tr>
+      <td class="right"><form class="inline" method="post" action="{% url 'tools_deliver_notifications' %}">{% csrf_token %}<button class="btn o sm">Deliver</button></form></td></tr>
+  <tr><td><b>Reload sample data</b><br><span class="muted">Erases everything and loads the sample data again. You will be signed out.</span></td>
+      <td class="right"><form class="inline" method="post" action="{% url 'tools_reload_sample_data' %}">{% csrf_token %}<button class="btn danger sm">Reload</button></form></td></tr>
 </table>
 {% endblock %}

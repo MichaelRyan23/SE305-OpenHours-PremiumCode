@@ -13,12 +13,12 @@
   </div>
   {% if accounts %}
   <div>
-    <h2 style="margin-top:6px">Demo accounts</h2>
-    <p class="muted" style="margin-top:0">Demo mode is on. Every account below is synthetic. Click one to sign in as that person, or use the form with the password <span class="mono">openhours-demo</span>.</p>
+    <h2 style="margin-top:6px">Sample accounts</h2>
+    <p class="muted" style="margin-top:0">Evaluation tools are on. Every account below is synthetic. Click one to sign in as that person, or use the form with the password <span class="mono">openhours-sample</span>.</p>
     <table>
       {% for account in accounts %}
       <tr><td><b>{{ account.display_name }}</b><br><span class="muted">{{ account.get_role_display }}, username <span class="mono">{{ account.username }}</span></span></td>
-          <td class="right"><form class="inline" method="post" action="{% url 'demo_login' %}">{% csrf_token %}<input type="hidden" name="username" value="{{ account.username }}"><button class="btn o sm">Sign in</button></form></td></tr>
+          <td class="right"><form class="inline" method="post" action="{% url 'quick_login' %}">{% csrf_token %}<input type="hidden" name="username" value="{{ account.username }}"><button class="btn o sm">Sign in</button></form></td></tr>
       {% endfor %}
     </table>
   </div>

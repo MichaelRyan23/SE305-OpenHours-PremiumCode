@@ -13,7 +13,7 @@ def user_by_calendar_token(token):
     return User.objects.filter(calendar_token=token).first()
 
 
-def demo_accounts():
+def sample_accounts():
     return User.objects.filter(is_active=True).exclude(username__startswith="race").order_by("role", "last_name", "first_name")
 
 

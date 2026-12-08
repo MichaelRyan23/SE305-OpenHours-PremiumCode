@@ -27,12 +27,16 @@ teaching_only = roles("instructor", "advisor")
 staff_only = roles("instructor", "advisor", "administrator")
 
 
-def demo_only(view):
+def tools_only(view):
+    """The evaluation tools: administrators only, and only while EVALUATION_TOOLS is on."""
+
     @login_required
     @wraps(view)
     def wrapped(request, *args, **kwargs):
-        if not settings.DEMO_MODE:
+        if not settings.EVALUATION_TOOLS:
             raise Http404
+        if request.user.role != "administrator":
+            raise PermissionDenied
         return view(request, *args, **kwargs)
 
     return wrapped
